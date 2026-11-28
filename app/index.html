@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth &amp; Ledger — A Household Budget That Adds Up</title>
+<meta name="description" content="Plan the month, track every expense, and watch your savings goals grow. A working household budget site for the Marlowe family — and yours.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/dashboard">Hearth <span>&amp;</span> Ledger</a>
+    <p class="tagline">A household budget that adds up.</p>
+    <span class="month-pill">November 2026 · Marlowe household</span>
+    <nav class="mainnav" aria-label="Main navigation">
+      <a href="#/dashboard">Dashboard</a>
+      <a href="#/planner">Budget planner</a>
+      <a href="#/tracker">Expense tracker</a>
+      <a href="#/goals">Savings goals</a>
+      <a href="#/insights">Insights</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= DASHBOARD ================= -->
+  <section class="page" id="page-dashboard">
+    <h1>Good morning, Marlowe household</h1>
+    <p class="lede">Here is November at a glance: what came in, what went out, what is left, and how the savings goals are doing. Everything on this page is live — change a number in the planner or add an expense and it updates here.</p>
+
+    <div class="grid grid-4">
+      <div class="card">
+        <div class="stat-label">Income this month</div>
+        <div class="stat-value green" id="dash-income">$0</div>
+        <div class="stat-sub" id="dash-remaining-note"></div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Spent so far</div>
+        <div class="stat-value" id="dash-spent">$0</div>
+        <div class="stat-sub" id="dash-spent-note"></div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Left to spend</div>
+        <div class="stat-value green" id="dash-left">$0</div>
+        <div class="stat-sub">Before the plan runs out</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Moved to savings</div>
+        <div class="stat-value green" id="dash-saved">$0</div>
+        <div class="stat-sub" id="dash-savings-rate"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="card chart-wrap">
+        <h2>Where the money went</h2>
+        <p class="small">Spending by category, November so far (savings transfers not counted).</p>
+        <canvas id="donut-chart" style="width:100%;height:280px" role="img" aria-label="Donut chart of spending by category"></canvas>
+        <div class="legend" id="donut-legend"></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <h2>Closest savings goal</h2>
+          <p><b id="dash-goal-name"></b></p>
+          <div class="bar" style="height:14px"><i id="dash-goal-bar" style="width:0%"></i></div>
+          <p class="small" id="dash-goal-text"></p>
+          <a class="btn" href="#/goals">See all savings goals</a>
+        </div>
+        <div class="card">
+          <h2>Bills still to come</h2>
+          <ul class="tips" id="bills-list"></ul>
+          <a class="btn ghost" href="#/planner">Open the budget planner</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Latest expenses</h2>
+      <table>
+        <thead><tr><th>Date</th><th>What</th><th class="num">Amount</th></tr></thead>
+        <tbody id="recent-rows"></tbody>
+      </table>
+      <a class="btn" href="#/tracker">Open the expense tracker</a>
+    </div>
+  </section>
+
+  <!-- ================= PLANNER ================= -->
+  <section class="page" id="page-planner">
+    <h1>Monthly budget planner</h1>
+    <p class="lede">Plan November before the month spends itself. Edit any income or budget figure — totals, the remaining balance and every progress bar update as you type. Nothing is sent anywhere; your plan is saved in this browser.</p>
+
+    <div class="card">
+      <h2>Income</h2>
+      <div id="income-list"></div>
+      <button class="btn ghost" id="add-income-btn" type="button">+ Add an income source</button>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Planned spending by category</h2>
+      <p class="small">The “Spent” column comes from the expense tracker, so the plan and reality sit side by side.</p>
+      <div class="budget-row header"><div>Category</div><div>Budget ($)</div><div>Spent</div><div>Progress</div></div>
+      <div id="category-list"></div>
+      <div class="total-row">
+        <div><span>Income</span><b id="planner-income-total">$0</b></div>
+        <div><span>Planned spending</span><b id="planner-budget-total">$0</b></div>
+        <div><span>Already spent</span><b id="planner-spent-total">$0</b></div>
+        <div><span>Unassigned</span><b id="planner-remaining">$0</b></div>
+      </div>
+      <div class="callout good" id="planner-note" style="margin-top:16px"></div>
+      <button class="btn ghost" id="reset-planner-btn" type="button">Reset to the example household</button>
+    </div>
+
+    <div class="callout">
+      <b>How the Marlowes plan:</b> paydays come on the 1st and the 15th. Rent, savings and the big bills are moved on payday morning, before anything else gets a chance to spend them. Groceries get a weekly envelope of $180 — when the envelope is empty, the fridge decides the menu.
+    </div>
+  </section>
+
+  <!-- ================= TRACKER ================= -->
+  <section class="page" id="page-tracker">
+    <h1>Expense tracker</h1>
+    <p class="lede">Every dollar out, written down the day it leaves. Add an expense below, filter the list by category, or edit and delete entries. Entries are saved in this browser and feed the planner, dashboard and charts.</p>
+
+    <div class="card">
+      <h2 id="expense-form-title">Add an expense</h2>
+      <form id="expense-form">
+        <div class="form-row">
+          <div>
+            <label for="exp-date">Date</label>
+            <input type="date" id="exp-date" value="2026-11-29" required>
+          </div>
+          <div>
+            <label for="exp-category">Category</label>
+            <select id="exp-category"></select>
+          </div>
+        </div>
+        <label for="exp-desc">What was it?</label>
+        <input type="text" id="exp-desc" placeholder="e.g. Weekly shop — GreenMart" maxlength="80" required>
+        <label for="exp-amount">Amount ($)</label>
+        <input type="number" id="exp-amount" min="0.01" step="0.01" placeholder="0.00" required>
+        <p class="small" id="expense-error" style="color:#c65b4e;font-weight:700"></p>
+        <button class="btn" id="expense-submit" type="submit">Add expense</button>
+        <button class="btn ghost" id="expense-cancel" type="button" style="display:none">Cancel edit</button>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>All expenses</h2>
+      <div class="toolbar">
+        <div class="field">
+          <label for="filter-category">Show category</label>
+          <select id="filter-category">
+            <option value="all">All categories</option>
+          </select>
+        </div>
+        <div class="field">
+          <p style="margin:0"><b id="tracker-shown-total">$0.00</b> shown · <span id="tracker-count"></span></p>
+          <p class="small" style="margin:0">Total of all expenses: <b id="tracker-all-total">$0.00</b></p>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>What</th><th>Category</th><th class="num">Amount</th><th class="num">Actions</th></tr></thead>
+        <tbody id="expense-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= GOALS ================= -->
+  <section class="page" id="page-goals">
+    <h1>Savings goals</h1>
+    <p class="lede">A budget without a goal is just a list of limits. These three goals are what the Marlowe household is saving for — add money to one, or start a goal of your own.</p>
+    <p class="small"><b id="goals-summary"></b></p>
+    <div id="goal-list"></div>
+
+    <div class="card">
+      <h2>Start a new goal</h2>
+      <form id="new-goal-form">
+        <label for="goal-name">Goal name</label>
+        <input type="text" id="goal-name" placeholder="e.g. New washing machine" maxlength="80" required>
+        <div class="form-row">
+          <div>
+            <label for="goal-target">Target amount ($)</label>
+            <input type="number" id="goal-target" min="1" step="1" placeholder="1000" required>
+          </div>
+          <div>
+            <label for="goal-saved">Already saved ($)</label>
+            <input type="number" id="goal-saved" min="0" step="1" value="0">
+          </div>
+        </div>
+        <label for="goal-note">Why this goal? (optional)</label>
+        <input type="text" id="goal-note" placeholder="e.g. The old one leaks every second wash" maxlength="120">
+        <p class="small" id="goal-error" style="color:#c65b4e;font-weight:700"></p>
+        <button class="btn" type="submit">Create goal</button>
+      </form>
+    </div>
+    <div class="callout">
+      <b>Tip:</b> name the goal after the thing, not the amount. “Summer holiday by the coast” keeps you saving longer than “$3,500” does.
+    </div>
+  </section>
+
+  <!-- ================= INSIGHTS ================= -->
+  <section class="page" id="page-insights">
+    <h1>Insights</h1>
+    <p class="lede">Budget against reality, category by category. The bars show what you actually spent; the black tick marks what you planned to spend.</p>
+
+    <div class="card chart-wrap">
+      <h2>Budget vs. actual — November</h2>
+      <canvas id="bars-chart" style="width:100%" role="img" aria-label="Bar chart comparing budget and actual spending per category"></canvas>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:16px">
+      <div class="card">
+        <div class="stat-label">Needs</div>
+        <div class="stat-value" id="rule-needs">–</div>
+        <div class="stat-sub">Housing, groceries, utilities, transport, health, kids</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Wants</div>
+        <div class="stat-value" id="rule-wants">–</div>
+        <div class="stat-sub">Dining out, fun, everything else</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Savings</div>
+        <div class="stat-value green" id="rule-saved">–</div>
+        <div class="stat-sub">Transfers to savings goals</div>
+      </div>
+    </div>
+    <div class="callout" id="rule-note" style="margin-top:16px"></div>
+
+    <div class="card">
+      <h2>Five habits that keep this household on track</h2>
+      <ol class="tips">
+        <li><b>Pay yourself first.</b> $800 moves to savings on payday morning, before the month starts spending.</li>
+        <li><b>One weekly shop.</b> A single $180 grocery trip beats five small ones — fewer impulse buys, less waste.</li>
+        <li><b>The 24-hour rule.</b> Anything over $50 that is not a bill waits a day. Most of it never gets bought.</li>
+        <li><b>Cook the fridge.</b> Thursday dinner is whatever is left in the fridge. It saves about $40 a week.</li>
+        <li><b>A monthly money date.</b> On the last Sunday of the month, Maya and Jon sit down for twenty minutes, look at this page, and set next month's numbers together.</li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <p>Hearth &amp; Ledger is a small, original budgeting site built for one household at a time. All figures are an example household's; your edits are stored only in your own browser (localStorage) and never leave it. <a href="#/planner">Plan the month</a> · <a href="#/tracker">Track expenses</a> · <a href="#/goals">Grow savings</a></p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
